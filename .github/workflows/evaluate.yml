@@ -1,0 +1,66 @@
+name: ModelGuard evaluation
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  regression:
+    name: Regression check
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Check out the project
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Python dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Evaluate the baseline and candidate
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_MODEL: ${{ vars.HF_MODEL }}
+        run: |
+          python evaluate.py \
+            --prompt prompts/v1.yaml \
+            --dataset data/smoke.json \
+            --out runs/baseline.json
+
+          candidate_status=0
+          python evaluate.py \
+            --prompt prompts/active.yaml \
+            --dataset data/smoke.json \
+            --baseline runs/baseline.json \
+            --out runs/candidate.json || candidate_status=$?
+
+          if [ -f runs/candidate.json ]; then
+            python report.py \
+              --baseline runs/baseline.json \
+              --candidate runs/candidate.json \
+              --out runs/site/index.html
+          fi
+
+          exit "$candidate_status"
+
+      - name: Upload the HTML report
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: modelguard-report
+          path: runs/site/index.html
+          if-no-files-found: ignore

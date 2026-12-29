@@ -1,0 +1,37 @@
+{
+  "version": "smoke-v1",
+  "cases": [
+    {
+      "id": "smoke-001",
+      "email": "My card was charged twice for the same subscription.",
+      "category": "billing",
+      "summary": "The customer was charged twice for one subscription.",
+      "expected_difficulty": "easy",
+      "notes": "Duplicate payment"
+    },
+    {
+      "id": "smoke-002",
+      "email": "The app closes whenever I click Export.",
+      "category": "technical",
+      "summary": "The app crashes when the customer tries to export.",
+      "expected_difficulty": "easy",
+      "notes": "Reproducible crash"
+    },
+    {
+      "id": "smoke-003",
+      "email": "My password reset link expired before I could use it.",
+      "category": "account",
+      "summary": "The customer needs a new password reset link.",
+      "expected_difficulty": "easy",
+      "notes": "Account access"
+    },
+    {
+      "id": "smoke-004",
+      "email": "Do you have a public product roadmap?",
+      "category": "general",
+      "summary": "The customer is asking whether a public roadmap exists.",
+      "expected_difficulty": "easy",
+      "notes": "General product question"
+    }
+  ]
+}
