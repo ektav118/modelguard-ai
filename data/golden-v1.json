@@ -1,0 +1,101 @@
+{
+  "version": "golden-v1",
+  "cases": [
+    {
+      "id": "golden-001",
+      "email": "I canceled my subscription last Friday, but my card was charged $29 this morning. Can you refund that charge?",
+      "category": "billing",
+      "summary": "The customer requests a refund for a $29 charge that appeared after they canceled.",
+      "expected_difficulty": "easy",
+      "notes": "Refund request after cancellation."
+    },
+    {
+      "id": "golden-002",
+      "email": "pls snd the invioce for my annual plan. finance needs it before friday.",
+      "category": "billing",
+      "summary": "The customer needs the invoice for their annual plan before Friday.",
+      "expected_difficulty": "medium",
+      "notes": "Invoice request with typos."
+    },
+    {
+      "id": "golden-003",
+      "email": "The desktop app crashed twice yesterday, which I can live with, but the receipt shows two charges for the same upgrade. Please reverse the second one.",
+      "category": "billing",
+      "summary": "The customer asks to reverse the second charge for a single upgrade.",
+      "expected_difficulty": "hard",
+      "notes": "The explicit request is to reverse a charge, although the email also mentions crashes."
+    },
+    {
+      "id": "golden-004",
+      "email": "Every time I export more than 500 rows to CSV, the download stops halfway. Smaller exports finish fine.",
+      "category": "technical",
+      "summary": "CSV exports with more than 500 rows stop halfway, while smaller exports complete.",
+      "expected_difficulty": "easy",
+      "notes": "Reproducible error with a size threshold."
+    },
+    {
+      "id": "golden-005",
+      "email": "La app se cierra when I open the calendar on my iPhone. The calendar works in my laptop browser.",
+      "category": "technical",
+      "summary": "The app closes when the customer opens the calendar on an iPhone, while the calendar works in their laptop browser.",
+      "expected_difficulty": "medium",
+      "notes": "Mixed Spanish and English with a device-specific failure."
+    },
+    {
+      "id": "golden-006",
+      "email": "Love how the Save button says 'Saved' and then my changes vanish after I refresh. Can you fix that?",
+      "category": "technical",
+      "summary": "The customer's changes disappear after a refresh even though the app says they were saved.",
+      "expected_difficulty": "hard",
+      "notes": "Sarcasm paired with a clear report of lost changes."
+    },
+    {
+      "id": "golden-007",
+      "email": "I got a new phone and can't access my authenticator app anymore. How do I get back into my account?",
+      "category": "account",
+      "summary": "The customer needs to regain account access after losing access to their authenticator app.",
+      "expected_difficulty": "easy",
+      "notes": "Account recovery after changing phones."
+    },
+    {
+      "id": "golden-008",
+      "email": "Locked out. Reset email never arrived.",
+      "category": "account",
+      "summary": "The customer is locked out and has not received the password reset email.",
+      "expected_difficulty": "medium",
+      "notes": "Short account-access request."
+    },
+    {
+      "id": "golden-009",
+      "email": "I can sign in fine. Our company's domain changed, and I need to update the email on my profile before my old mailbox is shut down.",
+      "category": "account",
+      "summary": "The customer wants to change their profile email before their old mailbox shuts down.",
+      "expected_difficulty": "easy",
+      "notes": "Profile change for a customer who still has access."
+    },
+    {
+      "id": "golden-010",
+      "email": "Is live chat staffed on Saturdays? I'm on Pacific Time.",
+      "category": "general",
+      "summary": "The customer asks whether live chat is available on Saturdays in Pacific Time.",
+      "expected_difficulty": "easy",
+      "notes": "General support-hours question."
+    },
+    {
+      "id": "golden-011",
+      "email": "We're evaluating your product. Is the desktop app available for Linux yet?",
+      "category": "general",
+      "summary": "A prospective customer asks whether the desktop app is available on Linux.",
+      "expected_difficulty": "medium",
+      "notes": "Product availability question."
+    },
+    {
+      "id": "golden-012",
+      "email": "Could you add a dark mode option? I often use the dashboard at night.",
+      "category": "general",
+      "summary": "The customer requests a dark mode option for using the dashboard at night.",
+      "expected_difficulty": "medium",
+      "notes": "Feature request for a new option."
+    }
+  ]
+}

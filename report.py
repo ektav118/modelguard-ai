@@ -2,6 +2,7 @@ import argparse
 import json
 from html import escape
 from pathlib import Path
+from statistics import mean
 
 
 def load_run(path):
@@ -19,6 +20,8 @@ def main():
     parser.add_argument("--baseline", type=Path, required=True)
     parser.add_argument("--candidate", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--baseline-summaries", type=Path)
+    parser.add_argument("--candidate-summaries", type=Path)
     args = parser.parse_args()
 
     baseline = load_run(args.baseline)
@@ -61,6 +64,72 @@ def main():
     new_prompt = escape(candidate["prompt"])
     delta = comparison["change_percentage_points"]
 
+    summary_panel = ""
+    if args.baseline_summaries or args.candidate_summaries:
+        if not (args.baseline_summaries and args.candidate_summaries):
+            parser.error("Provide both summary score files.")
+
+        old_summary = load_run(args.baseline_summaries)
+        new_summary = load_run(args.candidate_summaries)
+
+        for scores, run_path in (
+            (old_summary, args.baseline),
+            (new_summary, args.candidate),
+        ):
+            if Path(scores["source_run"]).resolve() != run_path.resolve():
+                parser.error("Each summary file must match its evaluation run.")
+
+        if old_summary["judge_model"] != new_summary["judge_model"]:
+            parser.error("Compare summary scores from the same judge model.")
+
+        old_scores = {
+            row["id"]: row["score_1_to_5"] for row in old_summary["scores"]
+        }
+        new_scores = {
+            row["id"]: row["score_1_to_5"] for row in new_summary["scores"]
+        }
+        if old_scores.keys() != old_cases.keys() or new_scores.keys() != new_cases.keys():
+            parser.error("Each summary file must include every case in its run.")
+
+        paired_ids = [
+            case_id for case_id in old_cases
+            if old_scores[case_id] is not None and new_scores[case_id] is not None
+        ]
+
+        summary_details = "<p>No cases received a score in both runs.</p>"
+        if paired_ids:
+            old_mean = mean(old_scores[case_id] for case_id in paired_ids)
+            new_mean = mean(new_scores[case_id] for case_id in paired_ids)
+
+            changed = []
+            for case_id in paired_ids:
+                old_score = old_scores[case_id]
+                new_score = new_scores[case_id]
+                if old_score != new_score:
+                    changed.append(
+                        f"<li>{escape(case_id)}: "
+                        f"{old_score:.2f}/5 → {new_score:.2f}/5</li>"
+                    )
+
+            changes_html = (
+                "<ul>" + "".join(changed) + "</ul>"
+                if changed else "<p>No paired scores changed.</p>"
+            )
+            summary_details = f"""
+              <p>Baseline <strong>{old_mean:.2f}/5</strong>
+                 · Candidate <strong>{new_mean:.2f}/5</strong></p>
+              <p>Scored in both runs: {len(paired_ids)} of {len(old_cases)} cases</p>
+              {changes_html}
+            """
+
+        summary_panel = f"""
+          <section class="card" aria-labelledby="summary-quality">
+            <h2 id="summary-quality">Summary quality</h2>
+            <p>Judge model: {escape(old_summary["judge_model"])}</p>
+            {summary_details}
+          </section>
+        """
+
     page = f"""<!doctype html>
 <html lang="en">
 <head>
@@ -87,6 +156,7 @@ def main():
       <p>{old_prompt} baseline: <strong>{baseline["category_accuracy"]:.1%}</strong>
          · {new_prompt} candidate: <strong>{candidate["category_accuracy"]:.1%}</strong></p>
     </section>
+    {summary_panel}
     <section class="card" aria-labelledby="changes">
       <h2 id="changes">Cases that changed status</h2>
       <table>
