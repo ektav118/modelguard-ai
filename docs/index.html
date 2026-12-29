@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ModelGuard AI</title>
+  <style>
+    body { font: 16px system-ui, sans-serif; margin: 0; background: #f5f7fb; color: #17203a; }
+    main { max-width: 1080px; margin: 3rem auto; padding: 0 1rem; }
+    .card { background: white; border: 1px solid #dce2ef; border-radius: 12px;
+             padding: 1rem 1.25rem; margin: 1rem 0; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: .75rem; text-align: left; vertical-align: top;
+              border-bottom: 1px solid #dce2ef; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>ModelGuard AI</h1>
+    <p>smoke-v1 · deepseek-ai/DeepSeek-V4.1-Flash</p>
+    <section class="card" aria-labelledby="accuracy">
+      <h2 id="accuracy">Category accuracy</h2>
+      <p><strong>FAIL</strong> · -25.0 percentage points</p>
+      <p>v1 baseline: <strong>100.0%</strong>
+         · v2 candidate: <strong>75.0%</strong></p>
+    </section>
+    <section class="card" aria-labelledby="changes">
+      <h2 id="changes">Cases that changed status</h2>
+      <table>
+        <thead>
+          <tr><th>Case</th><th>Change</th><th>Expected</th><th>Baseline</th><th>Candidate</th></tr>
+        </thead>
+        <tbody><tr><td>smoke-001</td><td>Regression</td><td>billing — The customer was charged twice for one subscription.</td><td>billing — The customer reports that their card was charged twice for the same subscription.</td><td>general — Customer reports that their card was charged twice for the same subscription.</td></tr></tbody>
+      </table>
+    </section>
+  </main>
+</body>
+</html>
