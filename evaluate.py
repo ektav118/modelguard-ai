@@ -13,6 +13,8 @@ from dotenv import load_dotenv
 from openai import APIError, OpenAI
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
+from run_history import DEFAULT_HISTORY_DB, record_runs
+
 Category = Literal["billing", "technical", "account", "general"]
 
 
@@ -61,6 +63,7 @@ def main():
     parser.add_argument("--dataset", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--baseline", type=Path)
+    parser.add_argument("--history-db", type=Path, default=DEFAULT_HISTORY_DB)
     args = parser.parse_args()
 
     load_dotenv()
@@ -161,6 +164,7 @@ def main():
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n")
     print(f"Saved {args.out}")
+    record_runs(args.history_db, [result])
     return exit_code
 
 

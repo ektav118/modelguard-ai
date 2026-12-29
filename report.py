@@ -4,6 +4,8 @@ from html import escape
 from pathlib import Path
 from statistics import mean
 
+from run_history import DRIFT_WINDOW, recent_monitoring_runs
+
 
 def load_run(path):
     return json.loads(path.read_text(encoding="utf-8"))
@@ -15,6 +17,30 @@ def show_output(output):
     return f"{output['category']} — {output['summary']}"
 
 
+def render_history(runs, threshold):
+    if len(runs) < DRIFT_WINDOW:
+        status = f"Waiting for {DRIFT_WINDOW} comparable runs ({len(runs)} recorded)."
+    else:
+        average = mean(accuracy for _, accuracy in runs)
+        label = "Drift warning" if average < threshold else "Within threshold"
+        status = f"{label} · {DRIFT_WINDOW}-run average {average:.1%} · threshold {threshold:.1%}"
+
+    bars = "".join(
+        f'<li><time>{escape(created_at)}</time> '
+        f'<meter min="0" max="1" value="{accuracy}" aria-label="Category accuracy"></meter> '
+        f'<strong>{accuracy:.1%}</strong></li>'
+        for created_at, accuracy in runs
+    )
+    chart = f"<ol>{bars}</ol>" if bars else "<p>No matching monitoring runs yet.</p>"
+    return f"""
+    <section class="card" aria-labelledby="history">
+      <h2 id="history">Category accuracy history</h2>
+      <p>{status}</p>
+      {chart}
+    </section>
+    """
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--baseline", type=Path, required=True)
@@ -22,10 +48,20 @@ def main():
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--baseline-summaries", type=Path)
     parser.add_argument("--candidate-summaries", type=Path)
+    parser.add_argument("--history-db", type=Path)
+    parser.add_argument("--drift-threshold", type=float, default=0.95)
     args = parser.parse_args()
+    if not 0 <= args.drift_threshold <= 1:
+        parser.error("--drift-threshold must be between 0 and 1.")
+    if args.history_db and not args.history_db.is_file():
+        parser.error(f"No run history found at {args.history_db}.")
 
     baseline = load_run(args.baseline)
     candidate = load_run(args.candidate)
+    history_panel = ""
+    if args.history_db:
+        runs = recent_monitoring_runs(args.history_db.resolve(), baseline)
+        history_panel = render_history(runs, args.drift_threshold)
     old_cases = {case["id"]: case for case in baseline["cases"]}
     new_cases = {case["id"]: case for case in candidate["cases"]}
 
@@ -157,6 +193,7 @@ def main():
          · {new_prompt} candidate: <strong>{candidate["category_accuracy"]:.1%}</strong></p>
     </section>
     {summary_panel}
+    {history_panel}
     <section class="card" aria-labelledby="changes">
       <h2 id="changes">Cases that changed status</h2>
       <table>
