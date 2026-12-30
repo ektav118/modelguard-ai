@@ -64,3 +64,11 @@ jobs:
           name: modelguard-report
           path: runs/site/index.html
           if-no-files-found: ignore
+
+      - name: Send a Slack regression alert
+        if: ${{ !cancelled() && hashFiles('runs/candidate.json') != '' }}
+        continue-on-error: true
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: python slack_alert.py runs/candidate.json --baseline runs/baseline.json --link "$RUN_URL"

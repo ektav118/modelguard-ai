@@ -59,7 +59,17 @@ jobs:
         run: |
           {
             echo '### Monitoring history'
+            echo
+            python run_history.py drift runs/monitoring.json
+            echo
             echo '~~~text'
             python run_history.py list
             echo '~~~'
           } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Send a Slack drift alert
+        continue-on-error: true
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: python slack_alert.py runs/monitoring.json --link "$RUN_URL"

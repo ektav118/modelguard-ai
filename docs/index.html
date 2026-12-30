@@ -24,8 +24,14 @@
       <p>v1 baseline: <strong>100.0%</strong>
          · v2 candidate: <strong>75.0%</strong></p>
     </section>
-    
-          <section class="card" aria-labelledby="summary-quality">
+    <section class="card" aria-labelledby="categories">
+      <h2 id="categories">Accuracy by category</h2>
+      <table>
+        <thead><tr><th>Category</th><th>Cases</th><th>Baseline</th><th>Candidate</th><th>Change</th></tr></thead>
+        <tbody><tr><th scope='row'>account</th><td>3</td><td>100.0%</td><td>100.0%</td><td>+0.0 pp</td></tr><tr><th scope='row'>billing</th><td>3</td><td>100.0%</td><td>0.0%</td><td>-100.0 pp</td></tr><tr><th scope='row'>general</th><td>3</td><td>100.0%</td><td>100.0%</td><td>+0.0 pp</td></tr><tr><th scope='row'>technical</th><td>3</td><td>100.0%</td><td>100.0%</td><td>+0.0 pp</td></tr></tbody>
+      </table>
+    </section>
+<section class="card" aria-labelledby="summary-quality">
             <h2 id="summary-quality">Summary quality</h2>
             <p>Judge model: deepseek-ai/DeepSeek-V4.1-Flash</p>
             
@@ -35,7 +41,11 @@
               <ul><li>golden-008: 5.00/5 → 4.60/5</li><li>golden-011: 4.60/5 → 5.00/5</li></ul>
             
           </section>
-        
+<section class="card" aria-labelledby="history">
+      <h2 id="history">Category accuracy history</h2>
+      <p>Waiting for 7 comparable runs (1 recorded).</p>
+      <ol><li><time>2026-12-29T23:04:47.356878+00:00</time> <meter min="0" max="1" value="1.0" aria-label="Category accuracy"></meter> <strong>100.0%</strong></li></ol>
+    </section>
     <section class="card" aria-labelledby="changes">
       <h2 id="changes">Cases that changed status</h2>
       <table>

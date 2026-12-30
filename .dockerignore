@@ -1,0 +1,11 @@
+**
+!requirements.txt
+!evaluate.py
+!report.py
+!run_history.py
+!score_summaries.py
+!slack_alert.py
+!prompts/
+!prompts/*.yaml
+!data/
+!data/*.json

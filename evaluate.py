@@ -64,7 +64,11 @@ def main():
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--baseline", type=Path)
     parser.add_argument("--history-db", type=Path, default=DEFAULT_HISTORY_DB)
+    parser.add_argument("--warn-drop", type=float, default=3)
+    parser.add_argument("--fail-drop", type=float, default=8)
     args = parser.parse_args()
+    if not 0 <= args.warn_drop <= args.fail_drop <= 100:
+        parser.error("Thresholds must satisfy 0 <= warn-drop <= fail-drop <= 100.")
 
     load_dotenv()
     token, model = os.getenv("HF_TOKEN"), os.getenv("HF_MODEL")
@@ -151,7 +155,11 @@ def main():
             row["id"] for row in rows
             if not baseline_rows[row["id"]]["passed"] and row["passed"]
         ]
-        status = "FAIL" if change_pp < -8 else "WARN" if change_pp < -3 else "PASS"
+        status = (
+            "FAIL" if change_pp < -args.fail_drop
+            else "WARN" if change_pp < -args.warn_drop
+            else "PASS"
+        )
         result["comparison"] = {
             "status": status,
             "change_percentage_points": change_pp,

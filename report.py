@@ -4,7 +4,7 @@ from html import escape
 from pathlib import Path
 from statistics import mean
 
-from run_history import DRIFT_WINDOW, recent_monitoring_runs
+from run_history import DEFAULT_DRIFT_THRESHOLD, drift_status, recent_monitoring_runs
 
 
 def load_run(path):
@@ -18,12 +18,7 @@ def show_output(output):
 
 
 def render_history(runs, threshold):
-    if len(runs) < DRIFT_WINDOW:
-        status = f"Waiting for {DRIFT_WINDOW} comparable runs ({len(runs)} recorded)."
-    else:
-        average = mean(accuracy for _, accuracy in runs)
-        label = "Drift warning" if average < threshold else "Within threshold"
-        status = f"{label} · {DRIFT_WINDOW}-run average {average:.1%} · threshold {threshold:.1%}"
+    status = drift_status(runs, threshold)
 
     bars = "".join(
         f'<li><time>{escape(created_at)}</time> '
@@ -49,7 +44,7 @@ def main():
     parser.add_argument("--baseline-summaries", type=Path)
     parser.add_argument("--candidate-summaries", type=Path)
     parser.add_argument("--history-db", type=Path)
-    parser.add_argument("--drift-threshold", type=float, default=0.95)
+    parser.add_argument("--drift-threshold", type=float, default=DEFAULT_DRIFT_THRESHOLD)
     args = parser.parse_args()
     if not 0 <= args.drift_threshold <= 1:
         parser.error("--drift-threshold must be between 0 and 1.")
@@ -93,6 +88,19 @@ def main():
         rows.append("<tr>" + "".join(f"<td>{escape(cell)}</td>" for cell in cells) + "</tr>")
 
     table_rows = "".join(rows) or '<tr><td colspan="5">No cases changed status.</td></tr>'
+    category_rows = []
+    categories = sorted({row["expected"]["category"] for row in new_cases.values()})
+    for category in categories:
+        ids = [case_id for case_id, row in new_cases.items()
+               if row["expected"]["category"] == category]
+        old_accuracy = mean(old_cases[case_id]["passed"] for case_id in ids)
+        new_accuracy = mean(new_cases[case_id]["passed"] for case_id in ids)
+        delta_pp = 100 * (new_accuracy - old_accuracy)
+        category_rows.append(
+            f"<tr><th scope='row'>{escape(category)}</th><td>{len(ids)}</td>"
+            f"<td>{old_accuracy:.1%}</td><td>{new_accuracy:.1%}</td><td>{delta_pp:+.1f} pp</td></tr>"
+        )
+    category_table = "".join(category_rows)
     status = escape(comparison["status"])
     model = escape(candidate["model"])
     dataset = escape(candidate["dataset"])
@@ -192,8 +200,15 @@ def main():
       <p>{old_prompt} baseline: <strong>{baseline["category_accuracy"]:.1%}</strong>
          · {new_prompt} candidate: <strong>{candidate["category_accuracy"]:.1%}</strong></p>
     </section>
-    {summary_panel}
-    {history_panel}
+    <section class="card" aria-labelledby="categories">
+      <h2 id="categories">Accuracy by category</h2>
+      <table>
+        <thead><tr><th>Category</th><th>Cases</th><th>Baseline</th><th>Candidate</th><th>Change</th></tr></thead>
+        <tbody>{category_table}</tbody>
+      </table>
+    </section>
+{summary_panel.strip()}
+{history_panel.strip()}
     <section class="card" aria-labelledby="changes">
       <h2 id="changes">Cases that changed status</h2>
       <table>

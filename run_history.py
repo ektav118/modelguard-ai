@@ -4,9 +4,11 @@ import sqlite3
 from contextlib import closing
 from hashlib import sha256
 from pathlib import Path
+from statistics import mean
 
 DEFAULT_HISTORY_DB = Path("runs/history.sqlite3")
 DRIFT_WINDOW = 7
+DEFAULT_DRIFT_THRESHOLD = 0.95
 
 
 def recent_monitoring_runs(database, baseline):
@@ -19,6 +21,14 @@ def recent_monitoring_runs(database, baseline):
             LIMIT ?
         """, (baseline["dataset_hash"], baseline["model"], baseline["prompt_hash"], DRIFT_WINDOW))
         return list(reversed(rows.fetchall()))
+
+
+def drift_status(runs, threshold=DEFAULT_DRIFT_THRESHOLD):
+    if len(runs) < DRIFT_WINDOW:
+        return f"Waiting for {DRIFT_WINDOW} comparable runs ({len(runs)} recorded)."
+    average = mean(accuracy for _, accuracy in runs)
+    label = "Drift warning" if average < threshold else "Within threshold"
+    return f"{label} · {DRIFT_WINDOW}-run average {average:.1%} · threshold {threshold:.1%}"
 
 
 def record_runs(database, runs):
@@ -68,6 +78,9 @@ def main():
     import_command = commands.add_parser("import")
     import_command.add_argument("results", type=Path, nargs="+")
     commands.add_parser("list")
+    drift_command = commands.add_parser("drift")
+    drift_command.add_argument("run", type=Path)
+    drift_command.add_argument("--threshold", type=float, default=DEFAULT_DRIFT_THRESHOLD)
     args = parser.parse_args()
 
     if args.command == "import":
@@ -78,6 +91,14 @@ def main():
 
     if not args.db.is_file():
         parser.error(f"No run history found at {args.db}.")
+    if args.command == "drift":
+        if not 0 <= args.threshold <= 1:
+            parser.error("--threshold must be between 0 and 1.")
+        run = json.loads(args.run.read_text(encoding="utf-8"))
+        rows = recent_monitoring_runs(args.db.resolve(), run)
+        print(drift_status(rows, args.threshold))
+        return
+
     with closing(sqlite3.connect(args.db)) as connection:
         rows = connection.execute("""
             SELECT created_at, dataset, model, prompt, category_accuracy, case_count, status

@@ -2,4 +2,48 @@
 
 [Live regression demo](https://ektav118.github.io/modelguard-ai/) · [CI demo pull request](https://github.com/ektav118/modelguard-ai/pull/1)
 
-A production-grade LLM evaluation and regression detection platform with automated quality testing, prompt versioning, golden datasets, drift detection, CI/CD quality gates, and real-time alerts.
+ModelGuard evaluates a support-email classifier against versioned cases and
+reports which cases regress when a prompt changes. Hugging Face runs inference,
+DeepEval scores summary quality, and GitHub Actions runs the category check.
+
+## Run locally
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
+
+Set `HF_TOKEN` and `HF_MODEL` in a local `.env` file. Then evaluate the baseline
+and candidate against the same dataset and model.
+
+```bash
+python evaluate.py --prompt prompts/v1.yaml --dataset data/golden-v1.json --out runs/baseline-golden.json
+python evaluate.py --prompt prompts/active.yaml --dataset data/golden-v1.json --baseline runs/baseline-golden.json --out runs/candidate-golden.json
+python report.py --baseline runs/baseline-golden.json --candidate runs/candidate-golden.json --history-db runs/history.sqlite3 --out runs/site/golden.html
+```
+
+The evaluator warns on a category accuracy drop greater than 3 percentage points
+and fails on a drop greater than 8. A completed failing comparison still writes
+its JSON report. The 12-case synthetic starter dataset is AI-generated. To
+extend it, use unique case IDs, fictional emails, expected categories, reference
+summaries, difficulty tags, and notes. Create a new dataset version and baseline
+when you change the cases.
+
+## Monitoring and alerts
+
+The manual **ModelGuard monitoring** workflow evaluates the active prompt on
+`main` and carries SQLite history across runs through the Actions cache.
+The seven-run drift check uses the same prompt, dataset, and model. The starting
+threshold is 95%. Use `python run_history.py list` to inspect local history.
+To enable Slack delivery, add the repository Actions secret
+`SLACK_WEBHOOK_URL` for your channel's incoming webhook.
+
+## Docker
+
+```bash
+mkdir -p runs
+docker build -t modelguard-ai .
+docker run --rm --env-file .env -v "$PWD/runs:/app/runs" modelguard-ai \
+  --prompt prompts/active.yaml --dataset data/golden-v1.json --out runs/docker-run.json
+```
