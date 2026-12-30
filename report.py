@@ -27,6 +27,22 @@ def render_history(runs, threshold):
         for created_at, accuracy in runs
     )
     chart = f"<ol>{bars}</ol>" if bars else "<p>No matching monitoring runs yet.</p>"
+    if len(runs) > 1:
+        points = " ".join(
+            f"{20 + index * 600 / (len(runs) - 1):.1f},{130 - accuracy * 110:.1f}"
+            for index, (_, accuracy) in enumerate(runs)
+        )
+        cutoff = 130 - threshold * 110
+        chart = f"""
+          <svg viewBox="0 0 640 150" width="640" style="max-width:100%;height:auto"
+               role="img" aria-label="Accuracy trend ordered from oldest to newest">
+            <line x1="20" x2="620" y1="{cutoff:.1f}" y2="{cutoff:.1f}"
+                  stroke="#a35b00" stroke-dasharray="6 5"/>
+            <polyline points="{points}" fill="none" stroke="#2055a5" stroke-width="3"/>
+          </svg>
+          <p>Dashed line marks the configured drift threshold.</p>
+          {chart}
+        """
     return f"""
     <section class="card" aria-labelledby="history">
       <h2 id="history">Category accuracy history</h2>
@@ -107,6 +123,8 @@ def main():
     old_prompt = escape(baseline["prompt"])
     new_prompt = escape(candidate["prompt"])
     delta = comparison["change_percentage_points"]
+    baseline_time = escape(baseline["created_at"])
+    candidate_time = escape(candidate["created_at"])
 
     summary_panel = ""
     if args.baseline_summaries or args.candidate_summaries:
@@ -199,6 +217,7 @@ def main():
       <p><strong>{status}</strong> · {delta:+.1f} percentage points</p>
       <p>{old_prompt} baseline: <strong>{baseline["category_accuracy"]:.1%}</strong>
          · {new_prompt} candidate: <strong>{candidate["category_accuracy"]:.1%}</strong></p>
+      <p>Baseline run <time>{baseline_time}</time> · Candidate run <time>{candidate_time}</time></p>
     </section>
     <section class="card" aria-labelledby="categories">
       <h2 id="categories">Accuracy by category</h2>

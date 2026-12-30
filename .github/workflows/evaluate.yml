@@ -7,12 +7,13 @@ on:
 
 permissions:
   contents: read
+  pull-requests: write
 
 jobs:
   regression:
     name: Regression check
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
 
     steps:
       - name: Check whether live evaluation is available
@@ -51,14 +52,33 @@ jobs:
             --baseline runs/baseline.json \
             --out runs/candidate.json || candidate_status=$?
 
-          if [ -f runs/candidate.json ]; then
-            python report.py \
-              --baseline runs/baseline.json \
-              --candidate runs/candidate.json \
-              --out runs/site/index.html
-          fi
-
           exit "$candidate_status"
+
+      - name: Score summary quality
+        id: summaries
+        if: ${{ !cancelled() && hashFiles('runs/candidate.json') != '' }}
+        continue-on-error: true
+        timeout-minutes: 7
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_MODEL: ${{ vars.HF_MODEL }}
+          HF_JUDGE_MODEL: ${{ vars.HF_JUDGE_MODEL }}
+        run: |
+          python score_summaries.py --dataset data/golden-v2.json \
+            --run runs/baseline.json --out runs/baseline-summaries.json
+          python score_summaries.py --dataset data/golden-v2.json \
+            --run runs/candidate.json --out runs/candidate-summaries.json
+
+      - name: Generate the HTML report
+        if: ${{ !cancelled() && hashFiles('runs/candidate.json') != '' }}
+        run: |
+          summary_args=()
+          if [ -f runs/baseline-summaries.json ] && [ -f runs/candidate-summaries.json ]; then
+            summary_args=(--baseline-summaries runs/baseline-summaries.json
+                          --candidate-summaries runs/candidate-summaries.json)
+          fi
+          python report.py --baseline runs/baseline.json --candidate runs/candidate.json \
+            --out runs/site/index.html "${summary_args[@]}"
 
       - name: Upload the HTML report
         id: report
@@ -73,6 +93,7 @@ jobs:
         if: ${{ !cancelled() && hashFiles('runs/candidate.json') != '' }}
         env:
           REPORT_URL: ${{ steps.report.outputs.artifact-url }}
+          SUMMARY_OUTCOME: ${{ steps.summaries.outcome }}
         run: |
           python - <<'PY'
           import json
@@ -82,7 +103,8 @@ jobs:
           baseline = json.loads(Path("runs/baseline.json").read_text())
           candidate = json.loads(Path("runs/candidate.json").read_text())
           comparison = candidate["comparison"]
-          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+          with open("runs/pr-summary.md", "w", encoding="utf-8") as summary:
+              summary.write("<!-- modelguard-regression -->\n")
               summary.write("## ModelGuard regression check\n\n")
               summary.write(f"**{comparison['status']}** across {len(candidate['cases'])} cases\n\n")
               summary.write(
@@ -94,9 +116,31 @@ jobs:
                   f"Regressions: {len(comparison['regressions'])} · "
                   f"Improvements: {len(comparison['improvements'])}\n\n"
               )
+              if os.environ["SUMMARY_OUTCOME"] == "success":
+                  summary.write("DeepEval summary scores are included in the report.\n\n")
+              else:
+                  summary.write("DeepEval summary scoring was unavailable for this run.\n\n")
               if os.environ.get("REPORT_URL"):
                   summary.write(f"[Download the HTML report]({os.environ['REPORT_URL']})\n")
           PY
+          cat runs/pr-summary.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Update the pull request summary
+        if: ${{ !cancelled() && github.event_name == 'pull_request' && hashFiles('runs/pr-summary.md') != '' }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          api_path="repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments"
+          comment_id=$(gh api --paginate "$api_path" --jq \
+            '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- modelguard-regression -->"))) | .id' | head -n 1)
+          if [ -n "$comment_id" ]; then
+            gh api --method PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$comment_id" \
+              -F body=@runs/pr-summary.md --silent
+          else
+            gh api --method POST "$api_path" -F body=@runs/pr-summary.md --silent
+          fi
 
       - name: Send a Slack regression alert
         if: ${{ !cancelled() && hashFiles('runs/candidate.json') != '' }}
