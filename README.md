@@ -26,12 +26,27 @@ python report.py --baseline runs/baseline-golden.json --candidate runs/candidate
 The evaluator warns on a category accuracy drop greater than 3 percentage points
 and fails on a drop greater than 8. Override those defaults with `--warn-drop`
 and `--fail-drop`. A completed failing comparison still writes its JSON report.
+The evaluator and summary scorer default to four concurrent requests. Use
+`--concurrency 1` to run serially when troubleshooting rate limits.
 The published demo uses 12 cases. Monitoring uses the expanded 60-case dataset
 in `data/golden-v2.json`. Both datasets are AI-generated and can be reviewed by
 humans against the expected categories and reference summaries.
+See the [dataset review](DATASET_REVIEW.md) for routing decisions and reference
+summary suggestions.
 
 The [three-minute walkthrough script](WALKTHROUGH.md) covers the regression,
 summary scores, and monitoring setup.
+
+## Prompts and pull requests
+
+Prompt YAML accepts an optional ISO 8601 `timestamp` and an `examples` list.
+Each example contains an `email`, `category`, and `summary`. Use examples that
+are separate from the evaluation cases.
+
+The required PR workflow runs category checks across all 60 cases and comments
+with the result and a link to the HTML report. The report includes informational
+DeepEval summary scores when judging succeeds. The optional GitHub Actions
+variable `HF_JUDGE_MODEL` selects a separate judge. It defaults to `HF_MODEL`.
 
 ## Monitoring and alerts
 

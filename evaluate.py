@@ -1,4 +1,5 @@
 import argparse
+import asyncio
 import json
 import os
 import statistics
@@ -10,7 +11,7 @@ from typing import Literal
 
 import yaml
 from dotenv import load_dotenv
-from openai import APIError, OpenAI
+from openai import APIError, AsyncOpenAI
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from run_history import DEFAULT_HISTORY_DB, record_runs
@@ -25,9 +26,15 @@ class Classification(BaseModel):
     summary: str = Field(min_length=1)
 
 
+class PromptExample(Classification):
+    email: str = Field(min_length=1)
+
+
 class PromptConfig(BaseModel):
     version: str = Field(min_length=1)
     system: str = Field(min_length=1)
+    timestamp: datetime | None = None
+    examples: list[PromptExample] = Field(default_factory=list)
 
 
 class Case(Classification):
@@ -42,19 +49,48 @@ class Dataset(BaseModel):
     cases: list[Case] = Field(min_length=1)
 
 
-def classify(client, model, prompt, email):
+async def classify(client, model, prompt, email):
+    messages = [{"role": "system", "content": prompt.system}]
+    for example in prompt.examples:
+        messages.extend([
+            {"role": "user", "content": example.email},
+            {"role": "assistant", "content": example.model_dump_json(exclude={"email"})},
+        ])
+    messages.append({"role": "user", "content": email})
     started = perf_counter()
-    response = client.chat.completions.create(
+    response = await client.chat.completions.create(
         model=model,
-        messages=[
-            {"role": "system", "content": prompt.system},
-            {"role": "user", "content": email},
-        ],
+        messages=messages,
     )
     latency_ms = round((perf_counter() - started) * 1000)
     raw = response.choices[0].message.content or ""
     usage = response.usage.model_dump() if response.usage else None
     return raw, latency_ms, usage, response.model
+
+
+async def classify_cases(token, model, prompt, cases, concurrency):
+    limit = asyncio.Semaphore(concurrency)
+    async with AsyncOpenAI(
+        base_url="https://router.huggingface.co/v1",
+        api_key=token,
+        timeout=60,
+        max_retries=1,
+    ) as client:
+        async def classify_case(case):
+            async with limit:
+                try:
+                    return await classify(client, model, prompt, case.email)
+                except APIError as error:
+                    status = getattr(error, "status_code", "connection error")
+                    raise RuntimeError(f"Inference failed for {case.id} ({status}).") from error
+
+        tasks = [asyncio.create_task(classify_case(case)) for case in cases]
+        try:
+            return await asyncio.gather(*tasks)
+        finally:
+            for task in tasks:
+                task.cancel()
+            await asyncio.gather(*tasks, return_exceptions=True)
 
 
 def main():
@@ -66,7 +102,10 @@ def main():
     parser.add_argument("--history-db", type=Path, default=DEFAULT_HISTORY_DB)
     parser.add_argument("--warn-drop", type=float, default=3)
     parser.add_argument("--fail-drop", type=float, default=8)
+    parser.add_argument("--concurrency", type=int, default=4)
     args = parser.parse_args()
+    if args.concurrency < 1:
+        parser.error("--concurrency must be at least 1.")
     if not 0 <= args.warn_drop <= args.fail_drop <= 100:
         parser.error("Thresholds must satisfy 0 <= warn-drop <= fail-drop <= 100.")
 
@@ -95,23 +134,15 @@ def main():
         ):
             parser.error("Use a baseline from the same dataset and model.")
 
-    client = OpenAI(
-        base_url="https://router.huggingface.co/v1",
-        api_key=token,
-        timeout=60,
-        max_retries=1,
-    )
+    try:
+        responses = asyncio.run(
+            classify_cases(token, model, prompt, dataset.cases, args.concurrency)
+        )
+    except RuntimeError as error:
+        parser.exit(2, f"{error} Retry the run.\n")
 
     rows = []
-    for case in dataset.cases:
-        try:
-            raw, latency_ms, usage, served_model = classify(
-                client, model, prompt, case.email
-            )
-        except APIError as error:
-            status = getattr(error, "status_code", "connection error")
-            parser.exit(2, f"Inference failed for {case.id} ({status}). Retry the run.\n")
-
+    for case, (raw, latency_ms, usage, served_model) in zip(dataset.cases, responses):
         try:
             actual = Classification.model_validate_json(raw)
         except ValidationError:
@@ -133,6 +164,7 @@ def main():
     result = {
         "created_at": datetime.now(timezone.utc).isoformat(),
         "prompt": prompt.version,
+        "prompt_timestamp": prompt.timestamp.isoformat() if prompt.timestamp else None,
         "prompt_hash": sha256(prompt_bytes).hexdigest(),
         "dataset": dataset.version,
         "dataset_hash": dataset_hash,

@@ -1,4 +1,5 @@
 import argparse
+import asyncio
 import hashlib
 import json
 import os
@@ -57,13 +58,62 @@ class HuggingFaceJudge(DeepEvalBaseLLM):
         return self.parse_response(response, schema)
 
 
+async def score_results(token, judge_model, results, cases, concurrency):
+    judge = HuggingFaceJudge(token, judge_model)
+    limit = asyncio.Semaphore(concurrency)
+
+    async def score(row):
+        case_id = row["id"]
+        if row["actual"] is None:
+            return {"id": case_id, "score_1_to_5": None, "reason": "Invalid classifier output."}
+
+        metric = GEval(
+            name="Support email summary quality",
+            evaluation_steps=[
+                "Use Input as the source email. Check that Actual Output is faithful to it.",
+                "Check that Actual Output captures the primary issue or request in Expected Output.",
+                "Accept equivalent wording. Penalize invented facts and missing key details.",
+            ],
+            evaluation_params=[
+                SingleTurnParams.INPUT,
+                SingleTurnParams.ACTUAL_OUTPUT,
+                SingleTurnParams.EXPECTED_OUTPUT,
+            ],
+            model=judge,
+            async_mode=True,
+        )
+
+        async with limit:
+            await metric.a_measure(LLMTestCase(
+                input=cases[case_id]["email"],
+                actual_output=row["actual"]["summary"],
+                expected_output=cases[case_id]["summary"],
+            ))
+        value = round(1 + 4 * metric.score, 2)
+        print(f"{case_id}: {value:.2f}/5")
+        return {"id": case_id, "score_1_to_5": value, "reason": metric.reason}
+
+    tasks = [asyncio.create_task(score(row)) for row in results]
+    try:
+        return await asyncio.gather(*tasks)
+    finally:
+        for task in tasks:
+            task.cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
+        await judge.async_client.close()
+        judge.client.close()
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--dataset", type=Path, required=True)
     parser.add_argument("--run", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--case", help="Score just this case ID")
+    parser.add_argument("--concurrency", type=int, default=4)
     args = parser.parse_args()
+    if args.concurrency < 1:
+        parser.error("--concurrency must be at least 1.")
 
     load_dotenv()
     token = os.getenv("HF_TOKEN")
@@ -81,41 +131,7 @@ def main():
     if not results:
         parser.error(f"Case {args.case!r} was not found in the run.")
 
-    metric = GEval(
-        name="Support email summary quality",
-        evaluation_steps=[
-            "Use Input as the source email. Check that Actual Output is faithful to it.",
-            "Check that Actual Output captures the primary issue or request in Expected Output.",
-            "Accept equivalent wording. Penalize invented facts and missing key details.",
-        ],
-        evaluation_params=[
-            SingleTurnParams.INPUT,
-            SingleTurnParams.ACTUAL_OUTPUT,
-            SingleTurnParams.EXPECTED_OUTPUT,
-        ],
-        model=HuggingFaceJudge(token, judge_model),
-        async_mode=False,
-    )
-
-    scores = []
-    for row in results:
-        case_id = row["id"]
-        if row["actual"] is None:
-            scores.append({
-                "id": case_id,
-                "score_1_to_5": None,
-                "reason": "Invalid classifier output.",
-            })
-            continue
-
-        metric.measure(LLMTestCase(
-            input=cases[case_id]["email"],
-            actual_output=row["actual"]["summary"],
-            expected_output=cases[case_id]["summary"],
-        ))
-        score = round(1 + 4 * metric.score, 2)
-        scores.append({"id": case_id, "score_1_to_5": score, "reason": metric.reason})
-        print(f"{case_id}: {score:.2f}/5")
+    scores = asyncio.run(score_results(token, judge_model, results, cases, args.concurrency))
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps({
