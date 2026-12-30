@@ -1,0 +1,31 @@
+name: ModelGuard Docker
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - Dockerfile
+      - .dockerignore
+      - requirements.txt
+      - '*.py'
+      - 'data/**'
+      - 'prompts/**'
+      - .github/workflows/docker.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the evaluator image
+        run: docker build -t modelguard-ai .
+      - name: Check packaged commands and data
+        run: |
+          docker run --rm modelguard-ai --help
+          docker run --rm --entrypoint python modelguard-ai score_summaries.py --help
+          docker run --rm --entrypoint python modelguard-ai -c 'from pathlib import Path; from evaluate import Dataset; assert len(Dataset.model_validate_json(Path("data/golden-v2.json").read_bytes()).cases) == 60'

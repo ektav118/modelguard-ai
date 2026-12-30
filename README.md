@@ -24,11 +24,14 @@ python report.py --baseline runs/baseline-golden.json --candidate runs/candidate
 ```
 
 The evaluator warns on a category accuracy drop greater than 3 percentage points
-and fails on a drop greater than 8. A completed failing comparison still writes
-its JSON report. The 12-case synthetic starter dataset is AI-generated. To
-extend it, use unique case IDs, fictional emails, expected categories, reference
-summaries, difficulty tags, and notes. Create a new dataset version and baseline
-when you change the cases.
+and fails on a drop greater than 8. Override those defaults with `--warn-drop`
+and `--fail-drop`. A completed failing comparison still writes its JSON report.
+The published demo uses 12 cases. Monitoring uses the expanded 60-case dataset
+in `data/golden-v2.json`. Both datasets are AI-generated and can be reviewed by
+humans against the expected categories and reference summaries.
+
+The [three-minute walkthrough script](WALKTHROUGH.md) covers the regression,
+summary scores, and monitoring setup.
 
 ## Monitoring and alerts
 

@@ -11,13 +11,16 @@ permissions:
 jobs:
   regression:
     name: Regression check
-    if: >-
-      github.event_name == 'workflow_dispatch' ||
-      github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
     steps:
+      - name: Check whether live evaluation is available
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository
+        run: |
+          echo "::error::Live evaluation requires a maintainer branch in this repository."
+          exit 1
+
       - name: Check out the project
         uses: actions/checkout@v4
         with:

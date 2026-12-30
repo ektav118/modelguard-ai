@@ -46,7 +46,7 @@ jobs:
         run: |
           python evaluate.py \
             --prompt prompts/active.yaml \
-            --dataset data/golden-v1.json \
+            --dataset data/golden-v2.json \
             --out runs/monitoring.json
 
       - name: Save monitoring history

@@ -1,0 +1,485 @@
+{
+  "version": "golden-v2",
+  "cases": [
+    {
+      "id": "golden-001",
+      "email": "I canceled my subscription last Friday, but my card was charged $29 this morning. Can you refund that charge?",
+      "category": "billing",
+      "summary": "The customer requests a refund for a $29 charge that appeared after they canceled.",
+      "expected_difficulty": "easy",
+      "notes": "Refund request after cancellation."
+    },
+    {
+      "id": "golden-002",
+      "email": "pls snd the invioce for my annual plan. finance needs it before friday.",
+      "category": "billing",
+      "summary": "The customer needs the invoice for their annual plan before Friday.",
+      "expected_difficulty": "medium",
+      "notes": "Invoice request with typos."
+    },
+    {
+      "id": "golden-003",
+      "email": "The desktop app crashed twice yesterday, which I can live with, but the receipt shows two charges for the same upgrade. Please reverse the second one.",
+      "category": "billing",
+      "summary": "The customer asks to reverse the second charge for a single upgrade.",
+      "expected_difficulty": "hard",
+      "notes": "The explicit request is to reverse a charge, although the email also mentions crashes."
+    },
+    {
+      "id": "golden-004",
+      "email": "Every time I export more than 500 rows to CSV, the download stops halfway. Smaller exports finish fine.",
+      "category": "technical",
+      "summary": "CSV exports with more than 500 rows stop halfway, while smaller exports complete.",
+      "expected_difficulty": "easy",
+      "notes": "Reproducible error with a size threshold."
+    },
+    {
+      "id": "golden-005",
+      "email": "La app se cierra when I open the calendar on my iPhone. The calendar works in my laptop browser.",
+      "category": "technical",
+      "summary": "The app closes when the customer opens the calendar on an iPhone, while the calendar works in their laptop browser.",
+      "expected_difficulty": "medium",
+      "notes": "Mixed Spanish and English with a device-specific failure."
+    },
+    {
+      "id": "golden-006",
+      "email": "Love how the Save button says 'Saved' and then my changes vanish after I refresh. Can you fix that?",
+      "category": "technical",
+      "summary": "The customer's changes disappear after a refresh even though the app says they were saved.",
+      "expected_difficulty": "hard",
+      "notes": "Sarcasm paired with a clear report of lost changes."
+    },
+    {
+      "id": "golden-007",
+      "email": "I got a new phone and can't access my authenticator app anymore. How do I get back into my account?",
+      "category": "account",
+      "summary": "The customer needs to regain account access after losing access to their authenticator app.",
+      "expected_difficulty": "easy",
+      "notes": "Account recovery after changing phones."
+    },
+    {
+      "id": "golden-008",
+      "email": "Locked out. Reset email never arrived.",
+      "category": "account",
+      "summary": "The customer is locked out and has not received the password reset email.",
+      "expected_difficulty": "medium",
+      "notes": "Short account-access request."
+    },
+    {
+      "id": "golden-009",
+      "email": "I can sign in fine. Our company's domain changed, and I need to update the email on my profile before my old mailbox is shut down.",
+      "category": "account",
+      "summary": "The customer wants to change their profile email before their old mailbox shuts down.",
+      "expected_difficulty": "easy",
+      "notes": "Profile change for a customer who still has access."
+    },
+    {
+      "id": "golden-010",
+      "email": "Is live chat staffed on Saturdays? I'm on Pacific Time.",
+      "category": "general",
+      "summary": "The customer asks whether live chat is available on Saturdays in Pacific Time.",
+      "expected_difficulty": "easy",
+      "notes": "General support-hours question."
+    },
+    {
+      "id": "golden-011",
+      "email": "We're evaluating your product. Is the desktop app available for Linux yet?",
+      "category": "general",
+      "summary": "A prospective customer asks whether the desktop app is available on Linux.",
+      "expected_difficulty": "medium",
+      "notes": "Product availability question."
+    },
+    {
+      "id": "golden-012",
+      "email": "Could you add a dark mode option? I often use the dashboard at night.",
+      "category": "general",
+      "summary": "The customer requests a dark mode option for using the dashboard at night.",
+      "expected_difficulty": "medium",
+      "notes": "Feature request for a new option."
+    },
+    {
+      "id": "golden-013",
+      "email": "My invoice lists two seats but we only have one. Please correct the total.",
+      "category": "billing",
+      "summary": "The customer requests a corrected invoice because they were billed for an extra seat.",
+      "expected_difficulty": "easy",
+      "notes": "Tests routing and preservation of the primary request."
+    },
+    {
+      "id": "golden-014",
+      "email": "Can I pay next month's invoice by bank transfer instead of card?",
+      "category": "billing",
+      "summary": "The customer asks to pay next month's invoice by bank transfer.",
+      "expected_difficulty": "easy",
+      "notes": "Tests routing and preservation of the primary request."
+    },
+    {
+      "id": "golden-015",
+      "email": "La factura de abril tiene el nombre equivocado. ¿Pueden cambiarlo?",
+      "category": "billing",
+      "summary": "The customer asks to correct the name on the April invoice.",
+      "expected_difficulty": "medium",
+      "notes": "Tests routing and preservation of the primary request."
+    },
+    {
+      "id": "golden-016",
+      "email": "You charged me 49, the checkout said 39. What explains the difference?",
+      "category": "billing",
+      "summary": "The customer asks why a charge of 49 differed from the checkout price of 39.",
+      "expected_difficulty": "easy",
+      "notes": "Tests routing and preservation of the primary request."
+    },
+    {
+      "id": "golden-017",
+      "email": "My bank says the payment went through, but the invoice still shows overdue.",
+      "category": "billing",
+      "summary": "The customer's invoice remains overdue after their bank reported a successful payment.",
+      "expected_difficulty": "easy",
+      "notes": "Tests routing and preservation of the primary request."
+    },
+    {
+      "id": "golden-018",
+      "email": "Nice surprise: an extra charge marked tax appeared after checkout. What's it for?",
+      "category": "billing",
+      "summary": "The customer asks about an additional tax charge shown after checkout.",
+      "expected_difficulty": "medium",
+      "notes": "Tests routing and preservation of the primary request."
+    },
+    {
+      "id": "golden-019",
+      "email": "Refund status?",
+      "category": "billing",
+      "summary": "The customer requests an update on a refund.",
+      "expected_difficulty": "easy",
+      "notes": "Tests routing and preservation of the primary request."
+    },
+    {
+      "id": "golden-020",
+      "email": "We downgraded to Basic on Monday. Why did the Pro renewal charge go through Tuesday?",
+      "category": "billing",
+      "summary": "The customer asks why they were charged for a Pro renewal after downgrading to Basic.",
+      "expected_difficulty": "easy",
+      "notes": "Tests routing and preservation of the primary request."
+    },
+    {
+      "id": "golden-021",
+      "email": "Please send separate receipts for the software and the onboarding fee.",
+      "category": "billing",
+      "summary": "The customer asks for separate receipts for the software and onboarding charges.",
+      "expected_difficulty": "easy",
+      "notes": "Tests routing and preservation of the primary request."
+    },
+    {
+      "id": "golden-022",
+      "email": "My card expires next week. Where can I update the card for auto-pay?",
+      "category": "billing",
+      "summary": "The customer wants to update the card used for automatic payments.",
+      "expected_difficulty": "easy",
+      "notes": "Tests routing and preservation of the primary request."
+    },
+    {
+      "id": "golden-023",
+      "email": "The refund email says $40, but only $15 came back to my card.",
+      "category": "billing",
+      "summary": "The customer reports receiving $15 of an expected $40 refund.",
+      "expected_difficulty": "easy",
+      "notes": "Tests routing and preservation of the primary request."
+    },
+    {
+      "id": "golden-024",
+      "email": "cupon didnt apply and i was charged full price. can u credit the diff?",
+      "category": "billing",
+      "summary": "The customer requests a credit for a coupon discount that was not applied.",
+      "expected_difficulty": "medium",
+      "notes": "Tests routing and preservation of the primary request."
+    },
+    {
+      "id": "golden-025",
+      "email": "The dashboard shows a blank page on Firefox after I select a date range.",
+      "category": "technical",
+      "summary": "The dashboard goes blank in Firefox after the customer selects a date range.",
+      "expected_difficulty": "easy",
+      "notes": "Tests routing and preservation of the primary request."
+    },
+    {
+      "id": "golden-026",
+      "email": "Uploading a 2 MB PNG gives error 413. Smaller JPEG files work.",
+      "category": "technical",
+      "summary": "A 2 MB PNG upload returns error 413 while smaller JPEG uploads work.",
+      "expected_difficulty": "easy",
+      "notes": "Tests routing and preservation of the primary request."
+    },
+    {
+      "id": "golden-027",
+      "email": "My scheduled report arrives as an empty attachment even though the preview has data.",
+      "category": "technical",
+      "summary": "The scheduled report has an empty attachment despite a populated preview.",
+      "expected_difficulty": "easy",
+      "notes": "Tests routing and preservation of the primary request."
+    },
+    {
+      "id": "golden-028",
+      "email": "Search freezes whenever I type an apostrophe.",
+      "category": "technical",
+      "summary": "Search freezes when the customer enters an apostrophe.",
+      "expected_difficulty": "easy",
+      "notes": "Tests routing and preservation of the primary request."
+    },
+    {
+      "id": "golden-029",
+      "email": "El botón de exportar no responde when I tap it in Safari.",
+      "category": "technical",
+      "summary": "The export button does not respond in Safari.",
+      "expected_difficulty": "medium",
+      "notes": "Tests routing and preservation of the primary request."
+    },
+    {
+      "id": "golden-030",
+      "email": "Since yesterday's update, the mobile app sends every notification twice.",
+      "category": "technical",
+      "summary": "The mobile app has sent duplicate notifications since the last update.",
+      "expected_difficulty": "easy",
+      "notes": "Tests routing and preservation of the primary request."
+    },
+    {
+      "id": "golden-031",
+      "email": "The monthly report shows dates one day earlier than the source records.",
+      "category": "technical",
+      "summary": "The customer reports that monthly report dates are one day earlier than the source records.",
+      "expected_difficulty": "easy",
+      "notes": "Tests routing and preservation of the primary request."
+    },
+    {
+      "id": "golden-032",
+      "email": "Great, I dragged one row and the table duplicated it ten times.",
+      "category": "technical",
+      "summary": "Dragging one row caused the table to duplicate it ten times.",
+      "expected_difficulty": "medium",
+      "notes": "Tests routing and preservation of the primary request."
+    },
+    {
+      "id": "golden-033",
+      "email": "won't sync over wifi. works on celldata.",
+      "category": "technical",
+      "summary": "Sync fails on Wi-Fi but works on cellular data.",
+      "expected_difficulty": "easy",
+      "notes": "Tests routing and preservation of the primary request."
+    },
+    {
+      "id": "golden-034",
+      "email": "The chart legend disappears whenever I print the page.",
+      "category": "technical",
+      "summary": "The chart legend disappears in the printed page.",
+      "expected_difficulty": "easy",
+      "notes": "Tests routing and preservation of the primary request."
+    },
+    {
+      "id": "golden-035",
+      "email": "After adding tags, the filter hides every record, including the ones with those tags.",
+      "category": "technical",
+      "summary": "Filtering by newly added tags hides all records, including matches.",
+      "expected_difficulty": "easy",
+      "notes": "Tests routing and preservation of the primary request."
+    },
+    {
+      "id": "golden-036",
+      "email": "The download link opens a spreadsheet with garbled accented characters.",
+      "category": "technical",
+      "summary": "The downloaded spreadsheet displays accented characters incorrectly.",
+      "expected_difficulty": "easy",
+      "notes": "Tests routing and preservation of the primary request."
+    },
+    {
+      "id": "golden-037",
+      "email": "Please remove my former coworker from our workspace and keep my own account active.",
+      "category": "account",
+      "summary": "The customer wants to remove a former coworker's workspace access while retaining their own.",
+      "expected_difficulty": "easy",
+      "notes": "Tests routing and preservation of the primary request."
+    },
+    {
+      "id": "golden-038",
+      "email": "I accepted the invite, but the workspace is missing from my account switcher.",
+      "category": "account",
+      "summary": "The customer cannot access an invited workspace from the account switcher.",
+      "expected_difficulty": "easy",
+      "notes": "Tests routing and preservation of the primary request."
+    },
+    {
+      "id": "golden-039",
+      "email": "I mistyped my email at signup and can't receive the verification code.",
+      "category": "account",
+      "summary": "The customer cannot receive the verification code because they entered the wrong email at signup.",
+      "expected_difficulty": "easy",
+      "notes": "Tests routing and preservation of the primary request."
+    },
+    {
+      "id": "golden-040",
+      "email": "Could you transfer ownership of our workspace to our new team lead?",
+      "category": "account",
+      "summary": "The customer asks to transfer workspace ownership to a new team lead.",
+      "expected_difficulty": "easy",
+      "notes": "Tests routing and preservation of the primary request."
+    },
+    {
+      "id": "golden-041",
+      "email": "My recovery codes are gone and I no longer have the old device.",
+      "category": "account",
+      "summary": "The customer needs account recovery after losing both their recovery codes and old device.",
+      "expected_difficulty": "easy",
+      "notes": "Tests routing and preservation of the primary request."
+    },
+    {
+      "id": "golden-042",
+      "email": "No puedo iniciar sesión después de cambiar mi contraseña.",
+      "category": "account",
+      "summary": "The customer cannot sign in after changing their password.",
+      "expected_difficulty": "medium",
+      "notes": "Tests routing and preservation of the primary request."
+    },
+    {
+      "id": "golden-043",
+      "email": "Can I change the name on my profile without changing my sign-in email?",
+      "category": "account",
+      "summary": "The customer wants to update their profile name while keeping their sign-in email.",
+      "expected_difficulty": "easy",
+      "notes": "Tests routing and preservation of the primary request."
+    },
+    {
+      "id": "golden-044",
+      "email": "Invte expird pls resend.",
+      "category": "account",
+      "summary": "The customer requests a replacement for an expired invitation.",
+      "expected_difficulty": "medium",
+      "notes": "Tests routing and preservation of the primary request."
+    },
+    {
+      "id": "golden-045",
+      "email": "I need viewer access for my contractor. Where can I change their role?",
+      "category": "account",
+      "summary": "The customer wants to set a contractor's workspace role to viewer.",
+      "expected_difficulty": "easy",
+      "notes": "Tests routing and preservation of the primary request."
+    },
+    {
+      "id": "golden-046",
+      "email": "I signed in with Google and accidentally created a second account. Can I recover access to the first one?",
+      "category": "account",
+      "summary": "The customer requests access to their original account after creating a duplicate through Google sign-in.",
+      "expected_difficulty": "easy",
+      "notes": "Tests routing and preservation of the primary request."
+    },
+    {
+      "id": "golden-047",
+      "email": "Can you sign out all other sessions? I left my account open on a shared computer.",
+      "category": "account",
+      "summary": "The customer wants to end other sessions after leaving their account open on a shared computer.",
+      "expected_difficulty": "easy",
+      "notes": "Tests routing and preservation of the primary request."
+    },
+    {
+      "id": "golden-048",
+      "email": "How do I permanently delete my profile and remove my personal details?",
+      "category": "account",
+      "summary": "The customer asks how to permanently delete their profile and personal details.",
+      "expected_difficulty": "easy",
+      "notes": "Tests routing and preservation of the primary request."
+    },
+    {
+      "id": "golden-049",
+      "email": "Do you have a public status page I can bookmark?",
+      "category": "general",
+      "summary": "The customer asks for a public status page.",
+      "expected_difficulty": "easy",
+      "notes": "Tests routing and preservation of the primary request."
+    },
+    {
+      "id": "golden-050",
+      "email": "Can I book a product walkthrough for my team next week?",
+      "category": "general",
+      "summary": "The customer asks to schedule a product walkthrough for their team.",
+      "expected_difficulty": "easy",
+      "notes": "Tests routing and preservation of the primary request."
+    },
+    {
+      "id": "golden-051",
+      "email": "Is there a beginner guide for creating the first dashboard?",
+      "category": "general",
+      "summary": "The customer asks for a beginner guide to creating a dashboard.",
+      "expected_difficulty": "easy",
+      "notes": "Tests routing and preservation of the primary request."
+    },
+    {
+      "id": "golden-052",
+      "email": "¿Tienen documentación en español?",
+      "category": "general",
+      "summary": "The customer asks whether Spanish documentation is available.",
+      "expected_difficulty": "medium",
+      "notes": "Tests routing and preservation of the primary request."
+    },
+    {
+      "id": "golden-053",
+      "email": "Please consider adding a weekly calendar view to the roadmap.",
+      "category": "general",
+      "summary": "The customer requests a weekly calendar view.",
+      "expected_difficulty": "easy",
+      "notes": "Tests routing and preservation of the primary request."
+    },
+    {
+      "id": "golden-054",
+      "email": "What accessibility features are available for keyboard-only users?",
+      "category": "general",
+      "summary": "The customer asks about keyboard accessibility features.",
+      "expected_difficulty": "easy",
+      "notes": "Tests routing and preservation of the primary request."
+    },
+    {
+      "id": "golden-055",
+      "email": "Is there a newsletter for release announcements?",
+      "category": "general",
+      "summary": "The customer asks whether release announcements are available by newsletter.",
+      "expected_difficulty": "easy",
+      "notes": "Tests routing and preservation of the primary request."
+    },
+    {
+      "id": "golden-056",
+      "email": "Trial length?",
+      "category": "general",
+      "summary": "The customer asks how long the trial lasts.",
+      "expected_difficulty": "easy",
+      "notes": "Tests routing and preservation of the primary request."
+    },
+    {
+      "id": "golden-057",
+      "email": "What time zone do you use for the public training webinar?",
+      "category": "general",
+      "summary": "The customer asks which time zone the public training webinar uses.",
+      "expected_difficulty": "easy",
+      "notes": "Tests routing and preservation of the primary request."
+    },
+    {
+      "id": "golden-058",
+      "email": "Can your product import templates from another workspace?",
+      "category": "general",
+      "summary": "The customer asks about support for importing templates from another workspace.",
+      "expected_difficulty": "easy",
+      "notes": "Tests routing and preservation of the primary request."
+    },
+    {
+      "id": "golden-059",
+      "email": "I haven't signed up yet. Is your product available in Canada?",
+      "category": "general",
+      "summary": "A prospective customer asks whether the product is available in Canada.",
+      "expected_difficulty": "easy",
+      "notes": "Tests routing and preservation of the primary request."
+    },
+    {
+      "id": "golden-060",
+      "email": "The keyboard shortcuts are great. Where can I send suggestions for more?",
+      "category": "general",
+      "summary": "The customer asks where to submit suggestions for additional keyboard shortcuts.",
+      "expected_difficulty": "easy",
+      "notes": "Tests routing and preservation of the primary request."
+    }
+  ]
+}
