@@ -17,34 +17,35 @@
 <body>
   <main>
     <h1>ModelGuard AI</h1>
-    <p>golden-v1 · deepseek-ai/DeepSeek-V4.1-Flash</p>
+    <p>golden-v2 · deepseek-ai/DeepSeek-V4.1-Flash</p>
     <section class="card" aria-labelledby="accuracy">
       <h2 id="accuracy">Category accuracy</h2>
       <p><strong>FAIL</strong> · -25.0 percentage points</p>
       <p>v1 baseline: <strong>100.0%</strong>
          · v2 candidate: <strong>75.0%</strong></p>
+      <p>Baseline run <time>2026-12-30T01:38:42.655996+00:00</time> · Candidate run <time>2026-12-30T01:39:01.142915+00:00</time></p>
     </section>
     <section class="card" aria-labelledby="categories">
       <h2 id="categories">Accuracy by category</h2>
       <table>
         <thead><tr><th>Category</th><th>Cases</th><th>Baseline</th><th>Candidate</th><th>Change</th></tr></thead>
-        <tbody><tr><th scope='row'>account</th><td>3</td><td>100.0%</td><td>100.0%</td><td>+0.0 pp</td></tr><tr><th scope='row'>billing</th><td>3</td><td>100.0%</td><td>0.0%</td><td>-100.0 pp</td></tr><tr><th scope='row'>general</th><td>3</td><td>100.0%</td><td>100.0%</td><td>+0.0 pp</td></tr><tr><th scope='row'>technical</th><td>3</td><td>100.0%</td><td>100.0%</td><td>+0.0 pp</td></tr></tbody>
+        <tbody><tr><th scope='row'>account</th><td>15</td><td>100.0%</td><td>100.0%</td><td>+0.0 pp</td></tr><tr><th scope='row'>billing</th><td>15</td><td>100.0%</td><td>0.0%</td><td>-100.0 pp</td></tr><tr><th scope='row'>general</th><td>15</td><td>100.0%</td><td>100.0%</td><td>+0.0 pp</td></tr><tr><th scope='row'>technical</th><td>15</td><td>100.0%</td><td>100.0%</td><td>+0.0 pp</td></tr></tbody>
       </table>
     </section>
 <section class="card" aria-labelledby="summary-quality">
             <h2 id="summary-quality">Summary quality</h2>
             <p>Judge model: deepseek-ai/DeepSeek-V4.1-Flash</p>
             
-              <p>Baseline <strong>4.93/5</strong>
-                 · Candidate <strong>4.93/5</strong></p>
-              <p>Scored in both runs: 12 of 12 cases</p>
-              <ul><li>golden-008: 5.00/5 → 4.60/5</li><li>golden-011: 4.60/5 → 5.00/5</li></ul>
+              <p>Baseline <strong>4.94/5</strong>
+                 · Candidate <strong>4.95/5</strong></p>
+              <p>Scored in both runs: 60 of 60 cases</p>
+              <ul><li>golden-005: 4.60/5 → 5.00/5</li><li>golden-007: 4.60/5 → 5.00/5</li><li>golden-010: 5.00/5 → 4.60/5</li><li>golden-020: 4.20/5 → 5.00/5</li><li>golden-033: 5.00/5 → 4.60/5</li><li>golden-038: 5.00/5 → 4.60/5</li><li>golden-041: 3.80/5 → 4.20/5</li></ul>
             
           </section>
 <section class="card" aria-labelledby="history">
       <h2 id="history">Category accuracy history</h2>
       <p>Waiting for 7 comparable runs (1 recorded).</p>
-      <ol><li><time>2026-12-29T23:04:47.356878+00:00</time> <meter min="0" max="1" value="1.0" aria-label="Category accuracy"></meter> <strong>100.0%</strong></li></ol>
+      <ol><li><time>2026-12-30T01:38:42.655996+00:00</time> <meter min="0" max="1" value="1.0" aria-label="Category accuracy"></meter> <strong>100.0%</strong></li></ol>
     </section>
     <section class="card" aria-labelledby="changes">
       <h2 id="changes">Cases that changed status</h2>
@@ -52,7 +53,7 @@
         <thead>
           <tr><th>Case</th><th>Change</th><th>Expected</th><th>Baseline</th><th>Candidate</th></tr>
         </thead>
-        <tbody><tr><td>golden-001</td><td>Regression</td><td>billing — The customer requests a refund for a $29 charge that appeared after they canceled.</td><td>billing — The customer canceled their subscription but was still charged $29 and is requesting a refund.</td><td>general — The customer canceled their subscription last Friday but was charged $29 this morning and is requesting a refund.</td></tr><tr><td>golden-002</td><td>Regression</td><td>billing — The customer needs the invoice for their annual plan before Friday.</td><td>billing — The customer is requesting an invoice for their annual plan before Friday for their finance department.</td><td>general — The customer is requesting an invoice for their annual plan because their finance department needs it before Friday.</td></tr><tr><td>golden-003</td><td>Regression</td><td>billing — The customer asks to reverse the second charge for a single upgrade.</td><td>billing — The customer reports two charges for the same upgrade on their receipt and requests that the second charge be reversed.</td><td>general — Customer reports a duplicate charge for the same upgrade on their receipt and requests that the second charge be reversed.</td></tr></tbody>
+        <tbody><tr><td>golden-001</td><td>Regression</td><td>billing — The customer requests a refund for a $29 charge that appeared after they canceled.</td><td>billing — The customer canceled their subscription last Friday but was charged $29 this morning and is requesting a refund.</td><td>general — The customer canceled their subscription last Friday but was charged $29 this morning and is requesting a refund.</td></tr><tr><td>golden-002</td><td>Regression</td><td>billing — The customer needs the invoice for their annual plan before Friday.</td><td>billing — The customer is requesting an invoice for their annual plan because their finance department needs it before Friday.</td><td>general — The customer requests an invoice for their annual plan because finance needs it before Friday.</td></tr><tr><td>golden-003</td><td>Regression</td><td>billing — The customer asks to reverse the second charge for a single upgrade.</td><td>billing — The customer is requesting a reversal of a duplicate charge for the same upgrade shown on their receipt, despite also noting that the desktop app crashed twice yesterday.</td><td>general — Customer requests reversal of a duplicate charge for the same upgrade, noting the desktop app also crashed twice but that is not the main concern.</td></tr><tr><td>golden-013</td><td>Regression</td><td>billing — The customer requests a corrected invoice because they were billed for an extra seat.</td><td>billing — The customer reports that their invoice incorrectly lists two seats when they only have one and asks for the total to be corrected.</td><td>general — The customer says their invoice lists two seats but they only have one and asks for the total to be corrected.</td></tr><tr><td>golden-014</td><td>Regression</td><td>billing — The customer asks to pay next month&#x27;s invoice by bank transfer.</td><td>billing — The customer asks whether they can pay next month&#x27;s invoice by bank transfer instead of by card.</td><td>general — The customer is asking whether they can pay next month&#x27;s invoice by bank transfer instead of by card.</td></tr><tr><td>golden-015</td><td>Regression</td><td>billing — The customer asks to correct the name on the April invoice.</td><td>billing — Customer asks to change the wrong name on the April invoice.</td><td>general — The customer reports that the April invoice has the wrong name and asks for it to be changed.</td></tr><tr><td>golden-016</td><td>Regression</td><td>billing — The customer asks why a charge of 49 differed from the checkout price of 39.</td><td>billing — The customer was charged 49 despite the checkout showing 39 and wants an explanation for the difference.</td><td>general — The customer was charged 49 despite the checkout showing 39 and is asking why the amount differs.</td></tr><tr><td>golden-017</td><td>Regression</td><td>billing — The customer&#x27;s invoice remains overdue after their bank reported a successful payment.</td><td>billing — The customer states their bank confirmed the payment went through, but the invoice still shows overdue.</td><td>general — Customer states their bank confirms the payment went through, but the invoice still shows overdue.</td></tr><tr><td>golden-018</td><td>Regression</td><td>billing — The customer asks about an additional tax charge shown after checkout.</td><td>billing — The customer is asking about an extra tax charge that appeared after checkout.</td><td>general — Customer is asking why an extra charge labeled tax appeared after checkout.</td></tr><tr><td>golden-019</td><td>Regression</td><td>billing — The customer requests an update on a refund.</td><td>billing — The customer is asking for the status of a refund.</td><td>general — The customer is asking about the status of a refund.</td></tr><tr><td>golden-020</td><td>Regression</td><td>billing — The customer asks why they were charged for a Pro renewal after downgrading to Basic.</td><td>billing — The customer downgraded to Basic on Monday but was still charged for a Pro renewal on Tuesday.</td><td>general — The customer downgraded to Basic on Monday and is asking why a Pro renewal charge still went through on Tuesday.</td></tr><tr><td>golden-021</td><td>Regression</td><td>billing — The customer asks for separate receipts for the software and onboarding charges.</td><td>billing — The customer requests separate receipts for the software and the onboarding fee.</td><td>general — The customer is requesting separate receipts for the software and the onboarding fee.</td></tr><tr><td>golden-022</td><td>Regression</td><td>billing — The customer wants to update the card used for automatic payments.</td><td>billing — The customer is asking where to update their expiring card for auto-pay.</td><td>general — The customer is asking where to update their card for auto-pay because their card expires next week.</td></tr><tr><td>golden-023</td><td>Regression</td><td>billing — The customer reports receiving $15 of an expected $40 refund.</td><td>billing — The customer reports that a refund email said $40, but only $15 was credited back to their card.</td><td>general — The customer reports receiving only $15 of a $40 refund that the refund email stated was issued to their card.</td></tr><tr><td>golden-024</td><td>Regression</td><td>billing — The customer requests a credit for a coupon discount that was not applied.</td><td>billing — The customer reports that a coupon did not apply and they were charged full price, and requests a credit for the difference.</td><td>general — The customer says their coupon did not apply, they were charged full price, and they are requesting a credit for the difference.</td></tr></tbody>
       </table>
     </section>
   </main>
