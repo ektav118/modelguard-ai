@@ -41,13 +41,13 @@ jobs:
         run: |
           python evaluate.py \
             --prompt prompts/v1.yaml \
-            --dataset data/smoke.json \
+            --dataset data/golden-v2.json \
             --out runs/baseline.json
 
           candidate_status=0
           python evaluate.py \
             --prompt prompts/active.yaml \
-            --dataset data/smoke.json \
+            --dataset data/golden-v2.json \
             --baseline runs/baseline.json \
             --out runs/candidate.json || candidate_status=$?
 
@@ -61,12 +61,42 @@ jobs:
           exit "$candidate_status"
 
       - name: Upload the HTML report
+        id: report
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
         with:
           name: modelguard-report
           path: runs/site/index.html
           if-no-files-found: ignore
+
+      - name: Summarize the evaluation
+        if: ${{ !cancelled() && hashFiles('runs/candidate.json') != '' }}
+        env:
+          REPORT_URL: ${{ steps.report.outputs.artifact-url }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          baseline = json.loads(Path("runs/baseline.json").read_text())
+          candidate = json.loads(Path("runs/candidate.json").read_text())
+          comparison = candidate["comparison"]
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+              summary.write("## ModelGuard regression check\n\n")
+              summary.write(f"**{comparison['status']}** across {len(candidate['cases'])} cases\n\n")
+              summary.write(
+                  f"Category accuracy: {baseline['category_accuracy']:.1%} → "
+                  f"{candidate['category_accuracy']:.1%} "
+                  f"({comparison['change_percentage_points']:+.1f} percentage points)\n\n"
+              )
+              summary.write(
+                  f"Regressions: {len(comparison['regressions'])} · "
+                  f"Improvements: {len(comparison['improvements'])}\n\n"
+              )
+              if os.environ.get("REPORT_URL"):
+                  summary.write(f"[Download the HTML report]({os.environ['REPORT_URL']})\n")
+          PY
 
       - name: Send a Slack regression alert
         if: ${{ !cancelled() && hashFiles('runs/candidate.json') != '' }}
