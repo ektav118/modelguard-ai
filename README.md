@@ -1,6 +1,6 @@
 # modelguard-ai
 
-[Live regression demo](https://ektav118.github.io/modelguard-ai/) · [CI demo pull request](https://github.com/ektav118/modelguard-ai/pull/1)
+[Live regression demo](https://ektav118.github.io/modelguard-ai/) · [60-case CI demo](https://github.com/ektav118/modelguard-ai/pull/3) · [Narrated walkthrough](https://ektav118.github.io/modelguard-ai/walkthrough.mp4)
 
 ModelGuard evaluates a support-email classifier against versioned cases and
 reports which cases regress when a prompt changes. Hugging Face runs inference,
@@ -28,9 +28,11 @@ and fails on a drop greater than 8. Override those defaults with `--warn-drop`
 and `--fail-drop`. A completed failing comparison still writes its JSON report.
 The evaluator and summary scorer default to four concurrent requests. Use
 `--concurrency 1` to run serially when troubleshooting rate limits.
-The published demo uses 12 cases. Monitoring uses the expanded 60-case dataset
-in `data/golden-v2.json`. Both datasets are AI-generated and can be reviewed by
-humans against the expected categories and reference summaries.
+The published report and monitoring use the 60-case dataset in
+`data/golden-v2.json`. The narrated walkthrough uses the original 12-case
+comparison to illustrate the detection flow. Both datasets are AI-generated
+and can be reviewed by humans against the expected categories and reference
+summaries.
 See the [dataset review](DATASET_REVIEW.md) for routing decisions and reference
 summary suggestions.
 
@@ -50,8 +52,10 @@ variable `HF_JUDGE_MODEL` selects a separate judge. It defaults to `HF_MODEL`.
 
 ## Monitoring and alerts
 
-The manual **ModelGuard monitoring** workflow evaluates the active prompt on
-`main` and carries SQLite history across runs through the Actions cache.
+**ModelGuard monitoring** evaluates the active prompt on `main` daily at
+15:23 UTC and can also run on demand. It stores SQLite history on a dedicated
+`modelguard-monitoring-history` branch. The first run can migrate the earlier
+Actions cache. The history contains run metadata and aggregate scores.
 The seven-run drift check uses the same prompt, dataset, and model. The starting
 threshold is 95%. Use `python run_history.py list` to inspect local history.
 To enable Slack delivery, add the repository Actions secret

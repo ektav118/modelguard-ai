@@ -1,10 +1,12 @@
 name: ModelGuard monitoring
 
 on:
+  schedule:
+    - cron: "23 15 * * *"
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: modelguard-monitoring-main
@@ -20,8 +22,6 @@ jobs:
     steps:
       - name: Check out the project
         uses: actions/checkout@v4
-        with:
-          persist-credentials: false
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -31,8 +31,20 @@ jobs:
       - name: Install Python dependencies
         run: python -m pip install -r requirements.txt
 
-      - name: Restore monitoring history
-        id: history
+      - name: Restore durable monitoring history
+        id: durable
+        run: |
+          history_ref=refs/heads/modelguard-monitoring-history
+          remote_history=$(git ls-remote origin "$history_ref")
+          if [ -n "$remote_history" ]; then
+            git fetch --depth=1 origin "$history_ref"
+            mkdir -p runs
+            git show FETCH_HEAD:history.sqlite3 > runs/history.sqlite3
+            echo "parent=$(git rev-parse FETCH_HEAD)" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Migrate the previous Actions cache on the first run
+        if: steps.durable.outputs.parent == ''
         uses: actions/cache/restore@v4
         with:
           path: runs/history.sqlite3
@@ -50,10 +62,19 @@ jobs:
             --out runs/monitoring.json
 
       - name: Save monitoring history
-        uses: actions/cache/save@v4
-        with:
-          path: runs/history.sqlite3
-          key: ${{ steps.history.outputs.cache-primary-key }}
+        env:
+          HISTORY_PARENT: ${{ steps.durable.outputs.parent }}
+        run: |
+          blob=$(git hash-object -w runs/history.sqlite3)
+          tree=$(printf '100644 blob %s\thistory.sqlite3\n' "$blob" | git mktree)
+          parent_args=()
+          if [ -n "$HISTORY_PARENT" ]; then
+            parent_args=(-p "$HISTORY_PARENT")
+          fi
+          commit=$(git -c user.name='github-actions[bot]' \
+            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit-tree "$tree" "${parent_args[@]}" -m "Record monitoring run $GITHUB_RUN_ID")
+          git push origin "$commit:refs/heads/modelguard-monitoring-history"
 
       - name: Show saved runs
         run: |
